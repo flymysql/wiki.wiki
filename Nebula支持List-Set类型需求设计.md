@@ -122,35 +122,48 @@ UPDATE VERTEX ON player "player101" \
         YIELD name AS Name, age AS Age;
 
 UPDATE VERTEX ON player "player101" \
-        SET hobby = concat(hobby + "basketball") \
+        SET hobby = CONCAT(hobby + "basketball") \
         WHEN name == "Tony Parker" \
         YIELD name AS Name, age AS Age;  
 ```      
-##### 删除
+##### 修改
 ```    
 UPDATE VERTEX ON player "player101" \
-        SET hobby = REPLACE("basketball","") \
+        SET hobby = REPLACE("basketball", "football") \
         WHEN name == "Tony Parker" \
         YIELD name AS Name, age AS Age;
 ```
 
-##### 修改
+##### 删除
     
 UPDATE VERTEX ON player "player101" \
-        SET hobby = REPLACE["football"," Soccer"] \
+        SET hobby = REMOVE["football", "Soccer"] \
         WHEN name == "Tony Parker" \
         YIELD name AS Name, age AS Age; 
 ```
 
-3. 支持查询时能对 List / Set 数据类型进行过滤；
+### 支持查询时能对List/Set数据类型进行过滤；
 支持 where 条件中以对属性类型为 List / Set 的进行过滤；
 应尽可能考虑有良好的性能
 举例：
-match (v:player) where any(x IN v.player.hobby WHERE x == "basketball") return v
- 
-4. 支持查询时能返回 List / Set 数据类型的属性；
+```
+MATCH (v:player) WHERE ANY(x IN v.player.hobby WHERE x == "basketball") RETURN v
+```
+### 支持查询时能返回List/Set数据类型的属性；
 举例：
-match (v:player) return v.player.hobby
-5. 支持查询时能对 List / Set 数据类型进行运算；
+```
+MATCH (v:player) RETURN v.player.hobby
+
+FETCH PROP ON player "player100" YIELD properties(vertex).ids AS ids;
+
+GO FROM "player100" OVER serve YIELD src(edge).ids;
+
+LOOKUP ON player \
+        WHERE player.name == "Tony Parker" \
+        YIELD properties(vertex).ids AS ids, properties(vertex).age AS age;
+```
+
+### 支持查询时能对List/Set数据类型进行运算；
+
 应能支持 NebulaGraph 原有的谓词函数、列表函数、列表运算法
 具体参见 NebulaGraph 最新版本官方文档：https://docs.nebula-graph.com.cn/3.6.0/3.ngql-guide/6.functions-and-expressions/6.list/
