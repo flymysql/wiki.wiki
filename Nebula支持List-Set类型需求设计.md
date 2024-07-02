@@ -135,7 +135,7 @@ UPDATE VERTEX ON player "player101" \
 ```
 
 ##### 删除
-    
+```
 UPDATE VERTEX ON player "player101" \
         SET hobby = REMOVE["football", "Soccer"] \
         WHEN name == "Tony Parker" \
@@ -149,6 +149,7 @@ UPDATE VERTEX ON player "player101" \
 ```
 MATCH (v:player) WHERE ANY(x IN v.player.hobby WHERE x == "basketball") RETURN v
 ```
+
 ### 支持查询时能返回List/Set数据类型的属性；
 举例：
 ```
