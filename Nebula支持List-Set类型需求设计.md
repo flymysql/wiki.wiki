@@ -1,19 +1,17 @@
 ## 需求背景
-nebula 支持 List / Set 类型
-一、需求背景
-List / Set 是重要的基础数据类型，在 nebula 最新版中，缺少对 List / Set 数据类型的支持，大部分场景下，只能转化为多属性，或者平行边来实现，结果会带来使用上的各种不变。转换为多属性会导致属性的定义冗长，以及属性的频繁变更；转化为平行边会导致数据的冗余，以及一些超级节点的问题。故期望增加对 List / Set 数据类型的支持，以满足各种业务场景的需求；
-List 优先级最高，Set 优先级次之；
-二、实现目标
+List / Set 是重要的基础数据类型，在nebula最新版中，缺少对List/Set数据类型的支持，期望增加对List/Set 数据类型的支持，以满足各种业务场景的需求；该需求也参与了开源之夏2024的活动；
+
+
+## 实现目标
 期望实现对 List /SET的数据支持，包括：
 1. 支持属性定义为 List /Set 数据类型；
 2. 支持存储时以  List /Set 数据类型进行存储；
 3. 支持查询时能对   List /Set  数据类型进行过滤；
 4. 支持查询时能返回  List /Set 数据类型的属性；
 5. 支持查询时能对  List /Set 数据类型进行运算；
-以上就是需求了。 
-------
+List 优先级最高，Set 优先级次之；
 
-三、详细需求
+## 详细需求
 1. 支持属性定义为   List /Set  数据类型；
 涉及语法包括：
 - create tag
@@ -23,21 +21,62 @@ List 优先级最高，Set 优先级次之；
 - alter edge
 - desc edge
 - show create tag/edge
-说明：
-- 属性定义举例：
-  - CREATE TAG IF NOT EXISTS player(name string, age int, hobby List<string>, ids List<int>); 
-  - 如果支持多层，则为：
-    - CREATE TAG IF NOT EXISTS player(name string, age int, hobby List<List<string>>, ids List<List<int>>);
-- List /Set 数据类型支持 NULL 和 Default
-- 不支持以  List /Set 属性做为索引；
-- List /Set 仅支持相同类型的   List /Set ，考虑到实现复杂度，第一个版本最多只允许嵌套一层，即 LIST[LIST,LIST,LIST，……]；或者 SET[SET,SET,SET,……]或者 LIST[SET,SET,SET,……]或者SET[LIST,LIST,LIST,……]
+
+### 元素类型限制
 - NebulaGraph 当前支持的数据类型，List应该都能支持包括：
   - （高）数值型：INT8、INT16、INT32、INT64、FLOAT、DOUBLE（含科学计数法）
   - （中）布尔型：BOOL
   - （高）字符串型：string、fix_string
   - （中）日期时间：DATE、TIME、DATETIME、TIMESTAMP和DURATION
   - （低）地理空间：Point、LineString、Polygon
-2. 支持存储时以 List / Set 数据类型进行存储；
+
+本次开源之夏优先实现整形（int）、浮点型（float）、字符串（string）的定义，List\Set本次仅支持一维和二维，不支持更高维嵌套；即LIST[LIST,LIST,LIST，……]；或者 SET[SET,SET,SET,……]或者 LIST[SET,SET,SET,……]或者SET[LIST,LIST,LIST,……]。不支持以List /Set 属性做为索引；
+
+List /Set 数据类型支持 NULL 和 Default
+整形默认值为0，浮点型默认值为0.0，字符串默认值""
+
+### 属性定义举例
+#### string类型List、Set
+```
+CREATE TAG IF NOT EXISTS player(name string, age int, hobby List<string>); 
+
+CREATE TAG IF NOT EXISTS player(name string, age int, hobby Set<string>); 
+```  
+二维类型定义为：
+```
+CREATE TAG IF NOT EXISTS player(name string, age int, hobby List<List<string>>);
+
+CREATE TAG IF NOT EXISTS player(name string, age int, hobby Set<Set<string>>);
+```
+
+#### 数值类型List、Set
+```
+CREATE TAG IF NOT EXISTS player(name string, age int, ids List<int>); 
+
+CREATE TAG IF NOT EXISTS player(name string, age int, ids Set<int>); 
+```  
+二维类型定义为：
+```
+CREATE TAG IF NOT EXISTS player(name string, age int, ids List<List<int>>);
+
+CREATE TAG IF NOT EXISTS player(name string, age int, ids Set<Set<int>>);
+```
+
+#### 浮点数类型List、Set
+```
+CREATE TAG IF NOT EXISTS player(name string, age int, ids List<int>); 
+
+CREATE TAG IF NOT EXISTS player(name string, age int, ids Set<int>); 
+```  
+二维类型定义为：
+```
+CREATE TAG IF NOT EXISTS player(name string, age int, ids List<List<int>>);
+
+CREATE TAG IF NOT EXISTS player(name string, age int, ids Set<Set<int>>);
+```
+
+
+### 支持存储时以 List / Set 数据类型进行存储；
 支持以 List 数据类型进行存储；
 涉及语法包括：
 - insert vertex
@@ -46,6 +85,12 @@ List 优先级最高，Set 优先级次之；
 - insert edge
 - update edge
 - upsert edge
+
+#### 在边的插入语句中写入List、Set
+```
+IINSERT VERTEX t2 (name, age) VALUES "11":("n1", 12);
+```
+
 关于 update 中，支持对 List / Set 属性的字段进行增删改；参考语法如下：
 #增加
 UPDATE VERTEX ON player "player101" \
